@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>3D 漫画场景展示</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+    user-select: none;
+  }
+  #scene-container {
+    position: relative;
+  }
+  img {
+    max-width: 100%;
+    max-height: 80vh;
+    display: block;
+    cursor: grab;
+    transition: transform 0.1s; /* 缩放平滑效果 */
+  }
+  img:active {
+    cursor: grabbing;
+  }
+</style>
+</head>
+<body>
+
+<div id="scene-container">
+  <img id="scene" src="scene_0.jpg" alt="3D场景">
+</div>
+
+<script>
+  const totalFrames = 36; // 图片总数
+  let current = 0;
+  const img = document.getElementById('scene');
+
+  // 自动旋转设置
+  let autoRotate = true;
+  const rotateSpeed = 0.05; // 自动旋转速度
+
+  // 鼠标拖动
+  let isDragging = false;
+  let startX;
+
+  img.addEventListener('mousedown', e => {
+    isDragging = true;
+    startX = e.clientX;
+    autoRotate = false; // 拖动时停止自动旋转
+  });
+
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+    autoRotate = true; // 拖动结束恢复自动旋转
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const diff = e.clientX - startX;
+    if (Math.abs(diff) > 5) {
+      if (diff > 0) current = (current - 1 + totalFrames) % totalFrames;
+      else current = (current + 1) % totalFrames;
+      img.src = `scene_${current}.jpg`;
+      startX = e.clientX;
+    }
+  });
+
+  // 手机触屏拖动
+  let touchStartX;
+  img.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    autoRotate = false;
+  });
+
+  img.addEventListener('touchmove', e => {
+    const diff = e.touches[0].clientX - touchStartX;
+    if (Math.abs(diff) > 5) {
+      if (diff > 0) current = (current - 1 + totalFrames) % totalFrames;
+      else current = (current + 1) % totalFrames;
+      img.src = `scene_${current}.jpg`;
+      touchStartX = e.touches[0].clientX;
+    }
+  });
+
+  img.addEventListener('touchend', e => autoRotate = true);
+
+  // 缩放（滚轮）
+  let scale = 1;
+  window.addEventListener('wheel', e => {
+    e.preventDefault();
+    scale += e.deltaY * -0.001;
+    scale = Math.min(Math.max(0.5, scale), 2); // 缩放范围 0.5 ~ 2
+    img.style.transform = `scale(${scale})`;
+  }, { passive: false });
+
+  // 渲染循环（自动旋转）
+  function animate() {
+    if (autoRotate) {
+      current = (current + rotateSpeed) % totalFrames;
+      img.src = `scene_${Math.floor(current)}.jpg`;
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+
+</body>
+</html>
